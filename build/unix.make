@@ -142,8 +142,9 @@ profiling: all
 
 # emscripten : DBG_FLAGS=-g
 emscripten : EMBED_FILES+=--embed-file Smalltalk --embed-file Examples --embed-file TestSuite
-emscripten : EXP_FN=-s EXPORTED_FUNCTIONS="['_strcmp']" -s ENVIRONMENT=node -s EXPORT_ALL=1 -s LINKABLE=1 -s WASM=1 -s EXIT_RUNTIME=1 -s TOTAL_MEMORY=150MB
-emscripten : MAIN_MODULE=-s MAIN_MODULE=1 $(EMBED_FILES) $(EXP_FN)
+emscripten : EXP_FN=-s ENVIRONMENT=node -s EXPORT_ALL=1 -s LINKABLE=1 -s WASM=1 -s EXIT_RUNTIME=1 -s TOTAL_MEMORY=150MB
+emscripten : MAIN_MODULE=-s MAIN_MODULE=1 -s AUTOLOAD_DYLIBS=0 $(EMBED_FILES) $(EXP_FN) -s EXPORTED_FUNCTIONS="['_main','_strcmp']"
+emscripten : MAIN_MODULE_LIB=$(ST_DIR)/$(CORE_NAME).wasm
 emscripten : SIDE_MODULE=-s SIDE_MODULE=1 $(EXP_FN)
 emscripten : CC=emcc
 emscripten : LDFLAGS+=
@@ -190,7 +191,7 @@ $(SRC_DIR)/CSOM: $(CSOM_OBJ) CORE
 	@echo Linking CSOM
 	$(CC) $(MAIN_MODULE) $(DBG_FLAGS) $(LDFLAGS) `$(OSTOOL) l`\
 		-o `$(OSTOOL) x "$(CSOM_NAME)"` \
-		$(CSOM_OBJ) $(CSOM_LIBS)
+		$(CSOM_OBJ) $(MAIN_MODULE_LIB) $(CSOM_LIBS)
 	@echo CSOM done.
 
 CORE: core-lib/.gitignore $(PRIMITIVES_OBJ)
