@@ -35,7 +35,7 @@ THE SOFTWARE.
 #if defined(__EMSCRIPTEN__)
 #	define executable_extension ".js"
 #	define LF_program " -Wl,--export-dynamic "
-#	define LF_shared " -fPIC -shared -undefined=dynamic_lookup -dynamiclib -Wl,-single_module -Wl,-Y,1455 "
+#	define LF_shared " -fPIC -shared -undefined=dynamic_lookup -dynamiclib "
 #	define LF_shared_name  " -Wl,-soname,"
 #   define LF_combine_objects ""
 #   define LF_combine_libs ""
