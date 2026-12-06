@@ -220,14 +220,19 @@ bool attemptPut(void* _self, pHashmapElem elem, size_t start) {
     pHashmap self = (pHashmap)_self;
     size_t slot = start;
     do {
-        if(self->elems[slot]) {
-            slot++;
-            if(slot == self->size) // wrap around at end of elems array
-                slot = 0;
-        } else {
+        pHashmapElem cur = self->elems[slot];
+        if(!cur) {
             self->elems[slot] = elem;
             return true;
         }
+        if(SEND(cur, key_equal_to, elem->key)) {
+            // key already present: update in place, drop the new element
+            cur->value = elem->value;
+            SEND(elem, free);
+            return true;
+        }
+        if(++slot == self->size) // wrap around at end of elems array
+            slot = 0;
     } while(slot != start);
     return false;
 }
@@ -246,7 +251,7 @@ bool primitivePut(pHashmap self, pHashmapElem elem, size_t hashv) {
 
 
 /**
- *  Put an element into a hash map
+ *  Put an element into a hash map, overwriting the value of an existing key
  */
 void _Hashmap_put(void* _self, void* key, void* value) {
     pHashmap self = (pHashmap)_self;
